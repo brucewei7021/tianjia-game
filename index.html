@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>韭菜覺醒：誤闖天家大逃殺 (迷因完全體)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&family=Orbitron:wght@700&display=swap');
+
+        body {
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(255, 0, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #ffcc00;
+            font-family: 'Microsoft JhengHei', 'Arial', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; margin: 0; overflow: hidden; position: relative; 
+            transition: background-color 0.5s, background-image 0.5s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 強制 GPU 加速濾鏡，避免卡頓 */
+        .crt-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 999998; pointer-events: none; opacity: 0.6;
+            transform: translateZ(0); 
+        }
+
+        #main-menu {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, rgba(30, 5, 5, 0.9), rgba(10, 0, 0, 0.98));
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 999999; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center;
+            transition: opacity 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .menu-title {
+            font-size: 5.5rem; color: #ffcc00; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
+            text-align: center; margin-bottom: 40px; font-family: 'Noto Serif TC', serif;
+            letter-spacing: 8px; line-height: 1.2;
+            animation: floatText 3s ease-in-out infinite;
+        }
+        .menu-title span { font-size: 0.45em; color: #fff; text-shadow: 0 0 15px #f00; letter-spacing: 12px; display: block; margin-top: 10px;}
+        
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        .menu-btn {
+            background: rgba(255, 0, 0, 0.1); border: 2px solid #ffcc00; color: #ffcc00;
+            padding: 15px 50px; font-size: 1.8rem; font-family: 'Noto Serif TC', sans-serif; font-weight: bold;
+            margin: 15px; cursor: pointer; border-radius: 8px; letter-spacing: 4px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 0 15px rgba(255,0,0,0.4), inset 0 0 10px rgba(255,0,0,0.2);
+            position: relative; overflow: hidden;
+        }
+        .menu-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 204, 0, 0.5), transparent);
+            transform: skewX(-20deg); transition: 0.5s;
+        }
+        .menu-btn:hover::before { left: 150%; }
+        .menu-btn:hover { background: #ffcc00; color: #cc0000; box-shadow: 0 0 40px #ffcc00; transform: scale(1.08); }
+        
+        .menu-btn.btn-alt { background: rgba(255, 204, 0, 0.05); border-color: #ff3333; color: #ff3333; box-shadow: 0 0 15px rgba(255,50,50,0.2), inset 0 0 10px rgba(255,50,50,0.1); }
+        .menu-btn.btn-alt:hover { background: #ff3333; color: #fff; box-shadow: 0 0 40px #ff3333; transform: scale(1.08); }
+
+        #rules-panel {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(20, 5, 5, 0.95); border: 2px solid #ffcc00;
+            padding: 40px 50px; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(255,0,0,0.6);
+            color: #ddd; z-index: 10; font-size: 1.25rem; line-height: 2.2;
+            display: none; width: 85%; max-width: 650px;
+        }
+        #rules-panel h3 { color: #ffcc00; font-size: 2.2rem; margin-top: 0; text-align: center; font-family: 'Noto Serif TC'; text-shadow: 0 0 10px #ff0000;}
+        #rules-panel ul { padding-left: 20px; }
+        #rules-panel li { margin-bottom: 12px; }
+        .highlight { color: #ffcc00; font-weight: bold; text-shadow: 0 0 5px #ffcc00; }
+        .danger { color: #ff4444; font-weight: bold; text-shadow: 0 0 5px #ff0000; }
+        .close-rules-wrapper { text-align: center; margin-top: 35px; }
+
+        #bg-video-stage1, #bg-video-stage2, #bg-video-stage-phonk {
+            position: absolute; top: 50%; left: 50%;
+            min-width: 100%; min-height: 100%; width: auto; height: auto;
+            transform: translate(-50%, -50%);
+            z-index: 0; opacity: 0; transition: opacity 2s ease-in;
+            object-fit: cover; pointer-events: none; 
+            will-change: opacity;
+        }
+        body.stage1-active #bg-video-stage1 { opacity: 0.4; filter: contrast(1.2) saturate(1.2); }
+        body.stage2-active #bg-video-stage2 { opacity: 0.35; filter: contrast(1.1); }
+        body.stage-phonk-active #bg-video-stage-phonk { opacity: 0.45; filter: contrast(1.3) saturate(1.5) hue-rotate(-10deg); }
+
+        .glass-panel {
+            position: absolute; background: rgba(20, 10, 10, 0.65);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.4); border-radius: 12px;
+            padding: 15px 25px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
+            transition: all 0.3s ease; z-index: 50;
+        }
+
+        #cps-board { top: 30px; left: 30px; font-size: 1.2rem; color: #fff; }
+        #cps-value { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: #ffcc00; text-shadow: 0 0 15px #ffcc00; }
+        #cps-taunt { display: block; margin-top: 5px; font-size: 0.95rem; color: #aaa; transition: color 0.3s; font-weight: bold;}
+
+        #high-score-board { top: 30px; right: 30px; font-size: 1.2rem; color: #fff; text-align: right; }
+        #high-score { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: #ffcc00; text-shadow: 0 0 15px #ffcc00; display: block;}
+
+        #title-board { 
+            top: 30px; left: 50%; transform: translateX(-50%); 
+            font-size: 1.2rem; color: #ffaa00; text-align: center; border-color: rgba(255, 0, 0, 0.6);
+        }
+        #player-title { display: block; font-size: 2rem; font-weight: bold; color: #ff3333; text-shadow: 0 0 20px #ff0000; margin-top: 5px; font-family: 'Noto Serif TC';}
+
+        h1 { font-size: 2.2rem; text-shadow: 0 0 15px #ffcc00; margin-bottom: 0; text-align: center; z-index: 10; color: #ffcc00;}
+        #counter { 
+            font-family: 'Orbitron', sans-serif; font-size: 11rem; font-weight: 900; color: #ffffff; 
+            text-shadow: 0 0 20px #ff0000, 0 0 50px #ff0000; margin: 10px 0 30px 0; z-index: 10; transition: all 0.1s;
+        }
+        #counter.pop { transform: scale(1.15); color: #ffcc00; text-shadow: 0 0 40px #ffcc00;}
+
+        #game-area { position: relative; width: 220px; height: 220px; z-index: 10; }
+
+        #btn-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex; justify-content: center; align-items: center; z-index: 10;
+            will-change: transform;
+        }
+
+        .clone-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center; z-index: 9; 
+            transition: transform 0.15s linear;
+            will-change: transform;
+        }
+
+        .main-btn {
+            width: 220px; height: 220px; border-radius: 50%;
+            background-image: url('file:///D:/又如寶寶失業了/d009cd138e286474b32c81f1e94d5a92.png');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            border: 4px solid rgba(255, 50, 50, 0.9); cursor: pointer; 
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            animation: breathe 2.5s infinite alternate ease-in-out;
+            transition: transform 0.05s, filter 0.2s, width 0.8s, height 0.8s;
+            touch-action: manipulation; outline: none; -webkit-tap-highlight-color: transparent;
+            will-change: transform, filter;
+        }
+
+        .main-btn.shrunk { width: 120px; height: 120px; border-width: 3px;}
+        
+        .clone-btn {
+            opacity: 0.95; filter: brightness(0.65) contrast(1.1); 
+            border-color: rgba(150, 50, 50, 0.6);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+            animation: none; 
+        }
+
+        .main-btn.enlarged { 
+            width: 320px; height: 320px; 
+            border: 6px solid rgba(255, 200, 0, 1);
+            box-shadow: 0 0 60px rgba(255, 50, 50, 0.8);
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+        .main-btn:hover { transform: scale(1.05); filter: brightness(1.25) contrast(1.1); }
+        .main-btn:active { transform: scale(0.92); filter: brightness(0.9); border-color: #fff;}
+
+        .main-btn.crit-flash {
+            border-color: #fff !important;
+            filter: brightness(1.6) sepia(0.5) hue-rotate(-20deg) saturate(3) !important;
+        }
+
+        @keyframes deathShake {
+            0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: hue-rotate(0deg) brightness(1.5) contrast(1.5); }
+            25% { transform: translate(-20px, -20px) scale(1.1) rotate(-5deg); filter: hue-rotate(90deg) brightness(2) contrast(2); }
+            50% { transform: translate(20px, -20px) scale(0.9) rotate(5deg); filter: hue-rotate(180deg) brightness(2.5) contrast(2.5); }
+            75% { transform: translate(-20px, 20px) scale(1.2) rotate(-5deg); filter: hue-rotate(270deg) brightness(2) contrast(2); }
+        }
+        .death-shake {
+            animation: deathShake 0.08s infinite !important;
+            border-color: #fff !important;
+        }
+
+        .status { margin-top: 40px; font-size: 1.1rem; color: #ddd; text-align: center; letter-spacing: 2px; z-index: 10; font-weight: bold; text-shadow: 0 0 5px #000;}
+
+        body.rage-mode { 
+            background-color: #1a0000; 
+            background-image: 
+                linear-gradient(rgba(255, 50, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 50, 0, 0.1) 1px, transparent 1px);
+        }
+        body.rage-mode h1 { text-shadow: 0 0 25px #ff0000; color: #ff3333; }
+        body.rage-mode #counter { text-shadow: 0 0 40px #ff0000; color: #fff; }
+        
+        body.rage-mode .main-btn:not(.clone-btn) { animation: breatheRage 0.6s infinite alternate ease-in-out; }
+        @keyframes breatheRage { 0% { transform: scale(1); } 100% { transform: scale(1.04); } }
+
+        #background-calligraphy {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 25vw; font-family: 'LiSu', '隸書', 'Noto Serif TC', serif; font-weight: 900; 
+            color: rgba(255, 0, 0, 0.08); white-space: nowrap; pointer-events: none; 
+            opacity: 0; z-index: 1; transition: opacity 1.5s ease-in, transform 3s ease-out; filter: blur(2px); 
+        }
+        body.rage-mode #background-calligraphy { opacity: 1; transform: translate(-50%, -50%) scale(1.05); z-index: 2; }
+
+        #lyrics-display {
+            position: absolute; bottom: 12%; padding: 15px 50px; border-radius: 50px;
+            background: linear-gradient(90deg, transparent, rgba(20,0,0,0.85), transparent);
+            font-size: 3rem; font-family: 'Noto Serif TC', '標楷體', serif; font-weight: 900; 
+            color: #fff; text-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000, 3px 3px 8px #000;
+            opacity: 0; z-index: 9999; pointer-events: none;
+            transition: opacity 0.4s ease-in-out, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); letter-spacing: 10px;
+            will-change: transform, opacity;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, -4px); }
+            40% { transform: translate(6px, 4px); }
+            60% { transform: translate(-6px, 4px); }
+            80% { transform: translate(6px, -4px); }
+        }
+        .shake-active { animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both; }
+
+        .slash-effect {
+            position: absolute; pointer-events: none; z-index: 100;
+            width: 4px; height: 140px; background: #fff; border-radius: 50%;
+            transform-origin: center; animation: slashAnim 0.2s ease-out forwards;
+            will-change: transform, opacity;
+        }
+        .slash-normal { box-shadow: 0 0 30px #f00; }
+        .slash-crit { box-shadow: 0 0 50px #fc0; width: 8px; height: 200px; background: #fff; }
+        @keyframes slashAnim {
+            0% { transform: translate(-50%, -50%) scaleY(0) rotate(var(--deg)); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scaleY(1.5) rotate(var(--deg)); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scaleY(2) rotate(var(--deg)); opacity: 0; }
+        }
+
+        .fake-poof {
+            position: absolute; font-size: 2.8rem; font-weight: bold; color: #fff; 
+            text-shadow: 0 0 20px #f00; pointer-events: none; z-index: 100;
+            animation: floatUpPoof 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transform: translate(-50%, -50%); font-family: 'Noto Serif TC';
+            will-change: transform, opacity;
+        }
+        @keyframes floatUpPoof {
+            0% { opacity: 1; margin-top: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; margin-top: -80px; transform: translate(-50%, -50%) scale(1.5); }
+        }
+
+        .floating-score {
+            position: absolute; font-weight: bold; pointer-events: none; z-index: 101;
+            animation: floatScore 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards;
+            transform: translate(-50%, -50%); font-family: 'Arial Black', sans-serif;
+            will-change: transform, opacity;
+        }
+        .fs-normal { color: #fff; font-size: 2rem; text-shadow: 0 0 10px #ff0000, 2px 2px 0 #000; }
+        .fs-crit { color: #ffcc00; font-size: 3.5rem; text-shadow: 0 0 20px #ff0000, 3px 3px 0 #000; z-index: 102; }
+        @keyframes floatScore {
+            0% { opacity: 1; margin-top: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; margin-top: -100px; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        #bsod-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #0022AA; color: #ffffff; font-family: 'Segoe UI', 'Courier New', monospace; z-index: 999999;
+            display: none; flex-direction: column; justify-content: center; align-items: flex-start;
+            padding: 10%; box-sizing: border-box; overflow: hidden;
+        }
+        #bsod-screen::after {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 3px, 3px 100%; pointer-events: none;
+        }
+        #bsod-screen h2 { font-size: 8rem; margin: 0 0 20px 0; font-weight: bold; animation: glitchText 2s infinite; color: #fff;}
+        #bsod-screen p { font-size: 2.2rem; margin: 10px 0; letter-spacing: 2px;}
+        #bsod-screen .small-text { font-size: 1.4rem; margin-top: 50px; color: #aaa; }
+        
+        @keyframes glitchText {
+            0%, 100% { transform: translateX(0); opacity: 1; filter: drop-shadow(0 0 0 #fff); }
+            95% { transform: translateX(0); opacity: 1; }
+            96% { transform: translateX(-5px); opacity: 0.8; filter: drop-shadow(5px 0 0 red) drop-shadow(-5px 0 0 blue); }
+            97% { transform: translateX(5px); opacity: 0.9; }
+            98% { transform: translateX(-2px); opacity: 1; filter: drop-shadow(0 0 0 #fff); }
+        }
+
+        #dev-admin-btn {
+            position: fixed; bottom: 20px; right: 20px; font-size: 2rem;
+            cursor: pointer; opacity: 0.05; transition: opacity 0.3s; z-index: 1000;
+        }
+        #dev-admin-btn:hover { opacity: 1; filter: drop-shadow(0 0 10px #fff); }
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+
+    <div id="main-menu">
+        <h1 class="menu-title">韭菜覺醒<br><span>誤闖天家大逃殺</span></h1>
+        
+        <div>
+            <button id="start-game-btn" class="menu-btn">開始長征</button>
+            <button id="show-rules-btn" class="menu-btn btn-alt">最高指示 (規則)</button>
+        </div>
+
+        <div id="rules-panel">
+            <h3>📕 最高指示與防沉迷規定</h3>
+            <ul>
+                <li><span class="highlight">0~99分 (暖身運動)：</span> 不斷點擊中央本尊，累積社會信用評分！</li>
+                <li><span class="highlight">100分 (親自指揮)：</span> 開啟【親自部署】模式，核心將開始隨機瞬移。<br>若超過 3 秒沒點擊，將被判定為惡意躺平，<span class="danger">扣除信用評分</span>！</li>
+                <li><span class="danger">200分 (歷史洪流)：</span> 歷史的巨輪開始無情碾壓，準備迎接更高難度的挑戰。</li>
+                <li><span class="danger">300分 (小將出征)：</span> 觸發【紅衛兵】武鬥追擊，注意閃避滑鼠，點擊紅球可物理說服。<br>吃【🥟慶豐包子】可恢復生命。</li>
+                <li><span class="danger">350分 (偉大復興)：</span> 進入【天家本尊】最終大戰！躲避動態清零光波，<span class="highlight">擊碎上方核心血條</span>完成偉大復興！</li>
+            </ul>
+            <div class="close-rules-wrapper">
+                <button id="close-rules-btn" class="menu-btn" style="padding: 10px 30px; font-size: 1.5rem;">堅決擁護</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bsod-screen">
+        <h2 id="bsod-title">贏麻了</h2>
+        <p id="bsod-subtitle">系統提示：社會信用已嚴重溢出</p>
+        <p id="bsod-desc">你的內卷之力突破了天際，天家伺服器已崩潰。</p>
+        <p class="small-text" id="bsod-footer">完成進度：100% | 恭喜成功「潤」出！請重整網頁，或出門做個核酸。</p>
+    </div>
+
+    <video id="bg-video-stage1" loop playsinline>
+        <source src="file:///D:/又如寶寶失業了/WAZZUP BEIJING!!! 🔥💯🇨🇳 [twwssm4KwO0].mp4" type="video/mp4">
+    </video>
+
+    <video id="bg-video-stage2" loop muted playsinline>
+        <source src="file:///D:/又如寶寶失業了/【胡锦涛】误闯天家 [Sa9Rvle2HAw].mp4" type="video/mp4">
+    </video>
+    
+    <video id="bg-video-stage-phonk" loop playsinline>
+        <source src="file:///D:/又如寶寶失業了/【EDIT PHONK】Mao Zedong Era [BbjkloouMxk].mp4" type="video/mp4">
+    </video>
+
+    <div id="cps-board" class="glass-panel">
+        <div>內卷手速 (CPS)</div>
+        <div id="cps-value">0</div>
+        <span id="cps-taunt">等待指示...</span>
+    </div>
+
+    <div id="title-board" class="glass-panel">
+        <div>社會階級</div>
+        <span id="player-title">【韭菜】待業青年</span>
+    </div>
+
+    <div id="high-score-board" class="glass-panel">
+        <div>最高業績</div>
+        <span id="high-score">0</span>
+    </div>
+
+    <div id="background-calligraphy">星火燎原</div>
+
+    <audio id="bgm-stage2" loop><source src="辞九门回忆混响0.8 [dODE3T_aU9g].m4a" type="audio/mp4"></audio>
+
+    <h1 id="title-text">暖身運動</h1>
+    <div id="counter">0</div>
+    
+    <div id="game-area">
+        <div id="btn-container">
+            <button class="main-btn" id="power-btn"></button>
+        </div>
+    </div>
+    
+    <p class="status" id="status-text">點擊核心開始，目標 100 分...</p>
+
+    <div id="lyrics-display"></div>
+    <div id="dev-admin-btn" title="系統測試後台">⚙️</div>
+
+    <script>
+        let gameRunning = false; 
+        let activeLyric = ""; 
+
+        const bgVideoStage1 = document.getElementById('bg-video-stage1');
+        const bgVideoStage2 = document.getElementById('bg-video-stage2');
+        const bgVideoPhonk = document.getElementById('bg-video-stage-phonk');
+        const bgm2 = document.getElementById('bgm-stage2');
+        
+        bgVideoStage1.volume = 0.40; 
+        bgVideoPhonk.volume = 0.40;
+        bgm2.volume = 0.30;          
+
+        // ==========================================
+        // 🔥 Web Audio API 音效合成引擎 (無爆音極致優化版) 🔥
+        // ==========================================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playClickSound() {
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        function playSlashSound() {
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+        }
+
+        function playPoofSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        function playHealSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+            osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.05);
+            gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function playHurtSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+        }
+
+        function playPhaseWarning() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(500, audioCtx.currentTime + 0.2);
+            osc.frequency.setValueAtTime(300, audioCtx.currentTime + 0.4);
+            osc.frequency.setValueAtTime(500, audioCtx.currentTime + 0.6);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.05);
+            gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.8);
+        }
+
+        function playLaserChargeSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 1.5);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 1.5);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        function playLaserFireSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(20, audioCtx.currentTime + 1.0);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.0);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.0);
+        }
+
+        function playBossHitSound() { 
+            initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function playWorldDestructionSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(50, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1, audioCtx.currentTime + 3);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.6, audioCtx.currentTime + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 3);
+
+            const bufferSize = audioCtx.sampleRate * 3;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+            const noiseFilter = audioCtx.createBiquadFilter(); noiseFilter.type = 'lowpass'; noiseFilter.frequency.value = 600;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            noiseGain.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 0.1);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 3);
+            noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        // ==========================================
+        // UI 與狀態控制
+        // ==========================================
+        document.getElementById('show-rules-btn').addEventListener('click', () => {
+            playClickSound();
+            document.getElementById('rules-panel').style.display = 'block';
+        });
+
+        document.getElementById('close-rules-btn').addEventListener('click', () => {
+            playClickSound();
+            document.getElementById('rules-panel').style.display = 'none';
+        });
+
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            playHealSound(); 
+            document.getElementById('main-menu').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('main-menu').style.display = 'none';
+                gameRunning = true;
+                difficultyLevel = -1; 
+                checkDifficulty();
+            }, 600); 
+        });
+
+        let currentMediaStage = "";
+        function switchMediaStage(stage) {
+            if (currentMediaStage === stage) return;
+            currentMediaStage = stage;
+
+            document.body.classList.remove('stage1-active', 'stage2-active', 'stage-phonk-active');
+            bgVideoStage1.pause();
+            bgVideoStage2.pause();
+            bgVideoPhonk.pause();
+            bgm2.pause();
+
+            if (stage === 'stage1') {
+                document.body.classList.add('stage1-active');
+                document.body.classList.remove('rage-mode');
+                bgVideoStage1.play().catch(e=>{});
+                lyricsDisplay.style.opacity = 0;
+                titleText.innerText = "暖身運動";
+                statusText.innerHTML = "點擊核心開始，目標 100 分...";
+                statusText.style.color = "#888";
+                isRageMode = false;
+                
+            } else if (stage === 'stage2') {
+                document.body.classList.add('rage-mode', 'stage2-active');
+                bgVideoStage2.play().catch(e=>{});
+                bgm2.play().catch(e=>{});
+                
+                if (count < 300) {
+                    titleText.innerText = "⚠️ 親自指揮模式 ⚠️";
+                    statusText.innerHTML = "核心開始親自部署了！注意暴擊與躺平懲罰！";
+                    statusText.style.color = "#ffcc00";
+                }
+                isRageMode = true;
+                
+            } else if (stage === 'phonk') {
+                document.body.classList.add('rage-mode', 'stage-phonk-active');
+                bgVideoPhonk.play().catch(e=>{});
+                lyricsDisplay.style.opacity = 0; 
+                titleText.innerText = "☭ 歷史洪流 ☭";
+                statusText.innerHTML = "歷史的巨輪無情碾壓！(200~300分)";
+                statusText.style.color = "#ff3333";
+                isRageMode = true;
+            }
+        }
+
+        // 浮動文字特效 (代替單純的分數改變)
+        function spawnFloatingScore(x, y, text, isCrit) {
+            const el = document.createElement('div');
+            el.className = `floating-score ${isCrit ? 'fs-crit' : 'fs-normal'}`;
+            el.innerText = text;
+            const offsetX = (Math.random() - 0.5) * 60;
+            el.style.left = (x + offsetX) + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        // 🔥 效能優化：拔除 shadowBlur，改用疊加與實體繪製
+        class SparkParticle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 4;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 1.0;
+                this.decay = Math.random() * 0.04 + 0.02;
+                this.color = color;
+                this.size = Math.random() * 6 + 2;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.life -= this.decay;
+                this.size *= 0.92; 
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.life);
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class TextParticle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.vx = (Math.random() - 0.5) * 8; 
+                this.vy = (Math.random() - 0.5) * 8;
+                this.life = 1.0; 
+                this.decay = 0.02 + Math.random() * 0.02; 
+                // 🔥 迷因：沒有沒有沒有通過
+                this.text = Math.random() > 0.05 ? "沒有" : "通過";
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.life -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.life);
+                ctx.fillStyle = this.text === "通過" ? "#00ff00" : "#ffffff";
+                ctx.font = "bold 26px 'Noto Serif TC'";
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        class HealthPack {
+            constructor(canvasWidth, canvasHeight) {
+                this.x = Math.random() * (canvasWidth - 100) + 50;
+                this.y = Math.random() * (canvasHeight - 100) + 50;
+                this.life = 180; this.radius = 25;
+            }
+            update() { this.life--; }
+            draw(ctx) {
+                if (this.life <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, this.life / 30); 
+                ctx.font = "45px Arial";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText("🥟", this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        class Minion {
+            constructor(canvasWidth, canvasHeight) {
+                const edge = Math.floor(Math.random() * 4);
+                this.x = edge % 2 === 0 ? Math.random() * canvasWidth : (edge === 1 ? canvasWidth : 0);
+                this.y = edge % 2 !== 0 ? Math.random() * canvasHeight : (edge === 0 ? 0 : canvasHeight);
+                this.hp = 2; this.maxHp = 2; this.radius = 22; 
+                this.speed = 1.0 + Math.random() * 0.5; 
+                this.state = 'tracking'; 
+                this.chargeTimer = 0; 
+                this.chargeDuration = 80; 
+                const slogans = ["造反有理！", "革命無罪！", "破四舊！", "打倒反動派！", "為人民服務！", "大躍進！"];
+                this.slogan = slogans[Math.floor(Math.random() * slogans.length)];
+            }
+            update(mouseX, mouseY, bossSystem) {
+                if (this.state === 'dead') return;
+                const dx = mouseX - this.x; const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (this.state === 'tracking') {
+                    if (dist > 0) {
+                        this.x += (dx / dist) * this.speed; this.y += (dy / dist) * this.speed;
+                    }
+                    if (dist < 50) {
+                        this.state = 'charging'; this.chargeTimer = this.chargeDuration;
+                    }
+                } else if (this.state === 'charging') {
+                    this.chargeTimer--;
+                    if (this.chargeTimer <= 0) {
+                        if (dist < 80) { 
+                            bossSystem.playerHealth -= 5; 
+                            bossSystem.showDamageText("-5 社會信用", bossSystem.mouseX, bossSystem.mouseY);
+                            playHurtSound(); 
+                        }
+                        this.state = 'dead'; 
+                    }
+                }
+            }
+            draw(ctx) {
+                if (this.state === 'dead') return;
+                ctx.save();
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.state === 'charging' ? (this.chargeTimer % 10 < 5 ? '#ff0000' : '#880000') : '#cc0000';
+                ctx.fill(); ctx.closePath();
+
+                const hpWidth = 40;
+                ctx.fillStyle = "#333";
+                ctx.fillRect(this.x - hpWidth / 2, this.y - 35, hpWidth, 5);
+                ctx.fillStyle = "#00ff00";
+                ctx.fillRect(this.x - hpWidth / 2, this.y - 35, hpWidth * (this.hp / this.maxHp), 5);
+
+                ctx.fillStyle = "#ffcc00"; 
+                ctx.font = "bold 14px 'Noto Serif TC'";
+                ctx.textAlign = "center";
+                ctx.fillText(this.slogan, this.x, this.y - 45);
+                ctx.restore();
+            }
+        }
+
+        class BossSystem {
+            constructor(buttonId) {
+                this.canvas = document.createElement('canvas');
+                this.canvas.id = 'boss-canvas';
+                this.canvas.style.position = 'fixed';
+                this.canvas.style.top = '0'; this.canvas.style.left = '0';
+                this.canvas.style.pointerEvents = 'none'; this.canvas.style.zIndex = '90'; 
+                document.body.appendChild(this.canvas);
+                
+                this.ctx = this.canvas.getContext('2d');
+                this.resize(); window.addEventListener('resize', () => this.resize());
+
+                this.button = document.getElementById(buttonId);
+                
+                this.playerHealth = 100;
+                this.mouseX = window.innerWidth / 2;
+                this.mouseY = window.innerHeight / 2;
+                
+                this.bossActive = false;
+                this.bossMaxHealth = 150; 
+                this.bossHealth = 150;
+                this.bossDisplayHealth = 150;
+
+                this.isDying = false;
+                this.deathTimer = 0;
+
+                this.laserState = 'idle';
+                this.laserTimer = 0;
+                this.laserAngle = 0;
+                this.beamWidth = 0;
+
+                this.minions = [];
+                this.particles = [];
+                this.sparks = []; 
+                this.damageTexts = []; 
+                this.healthPacks = []; 
+
+                this.phase1Active = false;
+                this.phase2Active = false;
+                this.minionSpawnTimer = 0;
+
+                this.shakeX = 0;
+                this.shakeY = 0;
+
+                window.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX; this.mouseY = e.clientY;
+                });
+                window.addEventListener('mousedown', (e) => {
+                    this.handlePlayerClick(e.clientX, e.clientY);
+                });
+                this.loop();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            getButtonCenter() {
+                if (!this.button) return { x: this.canvas.width/2, y: this.canvas.height/2 };
+                const rect = this.button.getBoundingClientRect();
+                return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            }
+
+            spawnSparks(x, y, color, amount) {
+                for(let i=0; i<amount; i++) {
+                    this.sparks.push(new SparkParticle(x, y, color));
+                }
+            }
+
+            triggerDeathSequence() {
+                this.isDying = true;
+                this.deathTimer = 0;
+                window.isGameOver = true; 
+
+                try {
+                    bgVideoStage1.pause();
+                    bgVideoStage2.pause();
+                    bgVideoPhonk.pause();
+                    bgm2.pause();
+                } catch(e) {}
+
+                clearInterval(moveInterval);
+                clearInterval(cloneInterval);
+
+                btnContainer.style.transition = "transform 0.5s ease-out";
+                btnContainer.style.transform = "translate(0px, 0px)";
+                
+                const btn = document.getElementById('power-btn');
+                btn.style.animation = "none";
+                btn.classList.add('death-shake'); 
+
+                this.minions = [];
+                this.healthPacks = [];
+                this.laserState = 'idle';
+                this.beamWidth = 0;
+                spawnClones(0); 
+                
+                titleText.innerText = "🚨 系統崩潰中... 🚨";
+                statusText.innerText = "";
+            }
+
+            handlePlayerClick(x, y) {
+                if (!gameRunning || this.isDying) return;
+
+                for (let i = this.healthPacks.length - 1; i >= 0; i--) {
+                    const hp = this.healthPacks[i];
+                    if ((x - hp.x)**2 + (y - hp.y)**2 < (hp.radius**2 + 600)) { 
+                        this.playerHealth = Math.min(100, this.playerHealth + 20); 
+                        this.showDamageText("+20 續命成功", hp.x, hp.y - 20, "#00ff00", -2);
+                        playHealSound(); 
+                        this.spawnSparks(hp.x, hp.y, "#00ff00", 15);
+                        this.healthPacks.splice(i, 1); return; 
+                    }
+                }
+                for (let i = this.minions.length - 1; i >= 0; i--) {
+                    const m = this.minions[i];
+                    if ((x - m.x)**2 + (y - m.y)**2 < (m.radius**2 + 600)) { 
+                        m.hp--;
+                        this.showDamageText("打擊!", m.x, m.y - 40, "#00ffff");
+                        this.spawnSparks(x, y, "#00ffff", 10);
+                        if (m.hp <= 0) {
+                            m.state = 'dead';
+                            playPoofSound(); 
+                            this.spawnSparks(m.x, m.y, "#ff0000", 25); 
+                        } else {
+                            playClickSound(); 
+                        }
+                        break; 
+                    }
+                }
+            }
+
+            showDamageText(text, x, y, color = "#ff0000", vy = -1) {
+                this.damageTexts.push({ 
+                    text, x, y, life: 1, color, 
+                    vy: vy, scale: 1.5 
+                });
+            }
+
+            checkPhaseTrigger(score) {
+                if (score >= 300 && !this.phase1Active) {
+                    this.phase1Active = true;
+                    playPhaseWarning(); 
+                    this.showScreenMessage("⚠️ 小將出征！注意吃包子回血！");
+                }
+                if (score >= 350 && !this.bossActive) {
+                    this.bossActive = true;
+                    this.phase2Active = true;
+                    playPhaseWarning(); 
+                    this.showScreenMessage("⚠️ 偉大復興試煉！擊破天家本尊！");
+                }
+            }
+
+            showScreenMessage(msg) {
+                const statusEl = document.getElementById('status-text');
+                if (statusEl) {
+                    statusEl.innerText = msg;
+                    statusEl.style.color = "#ffcc00";
+                    statusEl.style.fontSize = "1.8rem";
+                }
+            }
+
+            distToSegment(px, py, x1, y1, x2, y2) {
+                const l2 = (x1 - x2) ** 2 + (y1 - y2) ** 2;
+                if (l2 === 0) return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
+                let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+                t = Math.max(0, Math.min(1, t));
+                return Math.sqrt((px - (x1 + t * (x2 - x1))) ** 2 + (py - (y1 + t * (y2 - y1))) ** 2);
+            }
+
+            update() {
+                if (!gameRunning) return;
+
+                if (this.isDying) {
+                    this.deathTimer++;
+
+                    if (this.deathTimer < 150 && this.deathTimer % 4 === 0) {
+                        const center = this.getButtonCenter();
+                        const rx = center.x + (Math.random() - 0.5) * 400;
+                        const ry = center.y + (Math.random() - 0.5) * 400;
+                        const sparkColors = ["#ff0000", "#ffcc00", "#ffffff"];
+                        this.spawnSparks(rx, ry, sparkColors[Math.floor(Math.random()*3)], 25);
+                        playPoofSound(); 
+                    }
+
+                    if (this.deathTimer > 30 && this.deathTimer < 180) {
+                        this.shakeX = (Math.random() - 0.5) * (this.deathTimer / 4);
+                        this.shakeY = (Math.random() - 0.5) * (this.deathTimer / 4);
+                    }
+
+                    if (this.deathTimer === 150) {
+                        playWorldDestructionSound();
+                        document.getElementById('power-btn').style.opacity = 0; 
+                    }
+
+                    if (this.deathTimer > 150) {
+                        this.shakeX = (Math.random() - 0.5) * 60;
+                        this.shakeY = (Math.random() - 0.5) * 60;
+                    }
+
+                    if (this.deathTimer === 240) {
+                        document.getElementById('bsod-screen').style.display = 'flex';
+                        this.canvas.style.display = 'none';
+                        document.getElementById('game-area').style.display = 'none';
+                    }
+
+                    for (let i = this.sparks.length - 1; i >= 0; i--) {
+                        this.sparks[i].update();
+                        if (this.sparks[i].life <= 0) this.sparks.splice(i, 1);
+                    }
+                    return; 
+                }
+
+                if (window.isGameOver) return; 
+
+                if (this.bossDisplayHealth > this.bossHealth) {
+                    this.bossDisplayHealth -= 0.5; 
+                }
+
+                if (this.phase1Active) {
+                    this.minionSpawnTimer--;
+                    if (this.minionSpawnTimer <= 0) {
+                        this.minions.push(new Minion(this.canvas.width, this.canvas.height));
+                        this.minionSpawnTimer = 80 + Math.random() * 80; 
+                    }
+                    if (Math.random() < 0.006 && this.healthPacks.length < 2) {
+                        this.healthPacks.push(new HealthPack(this.canvas.width, this.canvas.height));
+                    }
+                }
+
+                for (let i = this.minions.length - 1; i >= 0; i--) {
+                    this.minions[i].update(this.mouseX, this.mouseY, this);
+                    if (this.minions[i].state === 'dead') this.minions.splice(i, 1);
+                }
+
+                for (let i = this.healthPacks.length - 1; i >= 0; i--) {
+                    this.healthPacks[i].update();
+                    if (this.healthPacks[i].life <= 0) this.healthPacks.splice(i, 1);
+                }
+
+                this.shakeX = 0; this.shakeY = 0;
+
+                if (this.phase2Active) {
+                    const center = this.getButtonCenter();
+                    
+                    if (this.laserState === 'idle') {
+                        this.laserState = 'charging';
+                        this.laserTimer = 90; 
+                        playLaserChargeSound(); 
+                    } else if (this.laserState === 'charging') {
+                        this.laserTimer--;
+                        const targetAngle = Math.atan2(this.mouseY - center.y, this.mouseX - center.x);
+                        
+                        if (this.laserTimer === 89) this.laserAngle = targetAngle;
+                        else {
+                            let diff = targetAngle - this.laserAngle;
+                            while (diff < -Math.PI) diff += Math.PI * 2;
+                            while (diff > Math.PI) diff -= Math.PI * 2;
+                            this.laserAngle += diff * 0.15; 
+                        }
+
+                        if (this.laserTimer % 2 === 0) {
+                            const spawnDist = 150 + Math.random() * 100;
+                            const spawnAngle = Math.random() * Math.PI * 2;
+                            const px = center.x + Math.cos(spawnAngle) * spawnDist;
+                            const py = center.y + Math.sin(spawnAngle) * spawnDist;
+                            const spark = new SparkParticle(px, py, "#ffcc00");
+                            spark.vx = (center.x - px) * 0.05;
+                            spark.vy = (center.y - py) * 0.05;
+                            this.sparks.push(spark);
+                        }
+
+                        if (this.laserTimer <= 0) {
+                            this.laserState = 'firing';
+                            this.laserTimer = 60; 
+                            this.beamWidth = 0;
+                            playLaserFireSound(); 
+                            document.body.classList.remove('shake-active');
+                            void document.body.offsetWidth;
+                            document.body.classList.add('shake-active');
+                        }
+                    } else if (this.laserState === 'firing') {
+                        this.laserTimer--;
+                        this.beamWidth = Math.min(120, this.beamWidth + 30); 
+                        
+                        this.shakeX = (Math.random() - 0.5) * 20;
+                        this.shakeY = (Math.random() - 0.5) * 20;
+
+                        const endX = center.x + Math.cos(this.laserAngle) * 3000;
+                        const endY = center.y + Math.sin(this.laserAngle) * 3000;
+                        const dist = this.distToSegment(this.mouseX, this.mouseY, center.x, center.y, endX, endY);
+                        
+                        if (dist < this.beamWidth / 2) { 
+                            this.playerHealth -= 0.6; 
+                            if (Math.random() < 0.2) {
+                                this.showDamageText("-3", this.mouseX + 20, this.mouseY);
+                                playHurtSound(); 
+                            }
+                        }
+
+                        if (Math.random() < 0.8) {
+                            const t = Math.random();
+                            this.particles.push(new TextParticle(center.x + (endX - center.x)*t, center.y + (endY - center.y)*t));
+                        }
+
+                        if (this.laserTimer <= 0) {
+                            this.laserState = 'cooldown';
+                            this.laserTimer = 90; 
+                        }
+                    } else if (this.laserState === 'cooldown') {
+                        this.laserTimer--;
+                        this.beamWidth = Math.max(0, this.beamWidth - 12); 
+                        if (this.laserTimer <= 0) {
+                            this.laserState = 'charging';
+                            this.laserTimer = 90;
+                            playLaserChargeSound(); 
+                        }
+                    }
+                }
+
+                for (let i = this.sparks.length - 1; i >= 0; i--) {
+                    this.sparks[i].update();
+                    if (this.sparks[i].life <= 0) this.sparks.splice(i, 1);
+                }
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    this.particles[i].update();
+                    if (this.particles[i].life <= 0) this.particles.splice(i, 1);
+                }
+                
+                for (let i = this.damageTexts.length - 1; i >= 0; i--) {
+                    this.damageTexts[i].life -= 0.02;
+                    this.damageTexts[i].y += this.damageTexts[i].vy;
+                    if (this.damageTexts[i].vy < 1) this.damageTexts[i].vy += 0.1;
+                    this.damageTexts[i].scale = Math.max(1, this.damageTexts[i].scale - 0.05);
+                    
+                    if (this.damageTexts[i].life <= 0) this.damageTexts.splice(i, 1);
+                }
+
+                this.playerHealth = Math.max(0, this.playerHealth);
+            }
+
+            draw() {
+                if (!gameRunning) return;
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.ctx.save();
+                this.ctx.translate(this.shakeX, this.shakeY); 
+
+                if (this.isDying) {
+                    this.sparks.forEach(s => s.draw(this.ctx));
+                    
+                    if (this.deathTimer > 20 && this.deathTimer < 150) {
+                        this.ctx.save();
+                        this.ctx.font = "bold 65px 'Noto Serif TC'";
+                        this.ctx.fillStyle = "#fff";
+                        this.ctx.textAlign = "center";
+                        this.ctx.textBaseline = "middle";
+                        this.ctx.shadowColor = "#ff0000";
+                        this.ctx.shadowBlur = 40;
+
+                        const scale = 1 + (this.deathTimer / 300); 
+                        this.ctx.translate(this.canvas.width / 2, this.canvas.height / 2 - 250);
+                        this.ctx.scale(scale, scale);
+                        this.ctx.fillText("不可能！我明明是...親自指揮的！！！", 0, 0);
+                        this.ctx.restore();
+                    }
+
+                    if (this.deathTimer > 150) {
+                        const alpha = Math.min(1, (this.deathTimer - 150) / 40);
+                        this.ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                        this.ctx.fillRect(-200, -200, this.canvas.width + 400, this.canvas.height + 400);
+                    }
+                    
+                    this.ctx.restore();
+                    return; 
+                }
+
+                if (this.phase2Active) {
+                    const center = this.getButtonCenter();
+                    
+                    this.ctx.save();
+                    this.ctx.textAlign = "center";
+                    this.ctx.textBaseline = "middle";
+
+                    if (this.laserState === 'charging') {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(center.x, center.y);
+                        this.ctx.lineTo(center.x + Math.cos(this.laserAngle) * 3000, center.y + Math.sin(this.laserAngle) * 3000);
+                        this.ctx.strokeStyle = `rgba(255, 0, 0, ${0.4 + Math.sin(this.laserTimer * 0.3) * 0.4})`; 
+                        this.ctx.lineWidth = 3;
+                        this.ctx.setLineDash([15, 15]);
+                        this.ctx.stroke();
+
+                        const radius = 40 + (this.laserTimer / 90) * 150; 
+                        this.ctx.beginPath();
+                        this.ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+                        this.ctx.strokeStyle = "rgba(255, 50, 50, 0.8)";
+                        this.ctx.lineWidth = 5;
+                        this.ctx.setLineDash([]);
+                        this.ctx.stroke();
+
+                        // 🔥 修復：蓄力顯示「不同意的請舉手？」
+                        this.ctx.font = "bold 55px 'Noto Serif TC'";
+                        this.ctx.fillStyle = "#ffcc00";
+                        this.ctx.shadowColor = "#ff0000";
+                        this.ctx.shadowBlur = 40;
+                        
+                        const shakeIntensity = (1 - (this.laserTimer / 90)) * 5; 
+                        const shakeX = (Math.random() - 0.5) * shakeIntensity;
+                        const shakeY = (Math.random() - 0.5) * shakeIntensity;
+                        const scale = 1 + (90 - this.laserTimer) / 300; 
+                        
+                        this.ctx.translate(center.x + shakeX, center.y - 250 + shakeY);
+                        this.ctx.scale(scale, scale);
+                        this.ctx.fillText("不同意的請舉手？", 0, 0);
+
+                    } else if (this.laserState === 'firing') {
+                        const endX = center.x + Math.cos(this.laserAngle) * 3000;
+                        const endY = center.y + Math.sin(this.laserAngle) * 3000;
+                        
+                        // 畫雷射
+                        this.ctx.globalCompositeOperation = 'lighter';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(center.x, center.y);
+                        this.ctx.lineTo(endX, endY);
+                        this.ctx.strokeStyle = "rgba(255, 200, 50, 0.9)";
+                        this.ctx.lineWidth = this.beamWidth;
+                        this.ctx.lineCap = "round";
+                        this.ctx.stroke();
+
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(center.x, center.y);
+                        this.ctx.lineTo(endX, endY);
+                        this.ctx.strokeStyle = "#ffffff";
+                        this.ctx.lineWidth = this.beamWidth * 0.4;
+                        this.ctx.stroke();
+                        this.ctx.globalCompositeOperation = 'source-over';
+
+                        // 🔥 修復：發射時顯示「沒有！沒有！沒有！」
+                        this.ctx.font = "bold 65px 'Noto Serif TC'";
+                        this.ctx.fillStyle = "#ff3333";
+                        this.ctx.shadowColor = "#ff0000";
+                        this.ctx.shadowBlur = 40;
+                        
+                        const shakeX = (Math.random() - 0.5) * 20;
+                        const shakeY = (Math.random() - 0.5) * 20;
+                        
+                        this.ctx.translate(center.x + shakeX, center.y - 250 + shakeY);
+                        this.ctx.fillText("沒有！沒有！沒有！", 0, 0);
+
+                    } else if (this.laserState === 'cooldown') {
+                        // 🔥 射完進入冷卻時，慢慢飄上「✅ 通過！」
+                        this.ctx.font = "bold 60px 'Noto Serif TC'";
+                        this.ctx.fillStyle = "#00ff00";
+                        this.ctx.shadowColor = "#00ff00";
+                        this.ctx.shadowBlur = 30;
+
+                        const alpha = this.laserTimer / 90; 
+                        this.ctx.globalAlpha = alpha;
+
+                        const floatUp = (90 - this.laserTimer) * 1;
+                        this.ctx.translate(center.x, center.y - 250 - floatUp);
+                        this.ctx.fillText("✅ 通過！", 0, 0);
+                    }
+                    this.ctx.restore();
+                }
+
+                this.sparks.forEach(s => s.draw(this.ctx));
+                this.particles.forEach(p => p.draw(this.ctx));
+                this.healthPacks.forEach(hp => hp.draw(this.ctx)); 
+                this.minions.forEach(m => m.draw(this.ctx));
+
+                // 玩家血條
+                this.ctx.save();
+                this.ctx.fillStyle = "#fff";
+                this.ctx.font = "20px Orbitron";
+                this.ctx.fillText("韭菜生命值", 30, window.innerHeight - 60);
+                this.ctx.fillStyle = "#333";
+                this.ctx.fillRect(30, window.innerHeight - 40, 300, 20);
+                this.ctx.fillStyle = this.playerHealth > 30 ? "#00ff00" : "#ff0000";
+                this.ctx.fillRect(30, window.innerHeight - 40, 300 * (this.playerHealth / 100), 20);
+                this.ctx.restore();
+
+                // 專業級 Boss 血條
+                if (this.bossActive) {
+                    this.ctx.save();
+                    const barWidth = 600;
+                    const barHeight = 30;
+                    const x = this.canvas.width / 2 - barWidth / 2;
+                    const y = 40;
+                    
+                    this.ctx.fillStyle = "rgba(50, 0, 0, 0.8)";
+                    this.ctx.fillRect(x, y, barWidth, barHeight);
+                    
+                    this.ctx.strokeStyle = "#ffcc00";
+                    this.ctx.lineWidth = 3;
+                    this.ctx.strokeRect(x, y, barWidth, barHeight);
+                    
+                    const hpDisplayPct = Math.max(0, this.bossDisplayHealth / this.bossMaxHealth);
+                    this.ctx.fillStyle = "rgba(255, 204, 0, 0.9)";
+                    this.ctx.fillRect(x, y, barWidth * hpDisplayPct, barHeight);
+
+                    const hpPct = Math.max(0, this.bossHealth / this.bossMaxHealth);
+                    this.ctx.fillStyle = "rgba(255, 0, 0, 0.95)";
+                    this.ctx.fillRect(x, y, barWidth * hpPct, barHeight);
+                    
+                    this.ctx.fillStyle = "#fff";
+                    this.ctx.font = "bold 24px 'Noto Serif TC'";
+                    this.ctx.textAlign = "center";
+                    this.ctx.textBaseline = "bottom";
+                    this.ctx.fillText("【天家本尊】偉大復興試煉", this.canvas.width / 2, y - 10);
+                    this.ctx.restore();
+                }
+
+                this.ctx.save();
+                this.damageTexts.forEach(dt => {
+                    this.ctx.globalAlpha = Math.max(0, dt.life);
+                    this.ctx.fillStyle = dt.color;
+                    this.ctx.font = `bold ${24 * dt.scale}px Arial`;
+                    this.ctx.fillText(dt.text, dt.x, dt.y);
+                });
+                this.ctx.restore();
+                
+                this.ctx.restore(); 
+
+                if (this.playerHealth <= 0) {
+                    window.isGameOver = true;
+                    try {
+                        bgVideoStage1.pause();
+                        bgVideoStage2.pause();
+                        bgVideoPhonk.pause();
+                        bgm2.pause();
+                    } catch(e) {}
+
+                    // 被喝茶結局
+                    document.getElementById('bsod-title').innerText = ":( 惡意躺平";
+                    document.getElementById('bsod-subtitle').innerText = "系統提示：您的社會信用已歸零";
+                    document.getElementById('bsod-desc').innerText = "由於不積極參與內卷，你已被靜音。";
+                    document.getElementById('bsod-footer').innerText = "處理進度：100% | 請重整網頁，喝杯茶冷靜一下。";
+                    document.getElementById('bsod-screen').style.backgroundColor = "#880000"; 
+                    document.getElementById('bsod-screen').style.display = 'flex';
+                    return; 
+                }
+            }
+
+            loop() {
+                if (this.playerHealth > 0) {
+                    this.update(); this.draw();
+                }
+                requestAnimationFrame(() => this.loop());
+            }
+        }
+
+        let count = 0;
+        window.isGameOver = false; 
+        let isRageMode = false;
+
+        const counterDisplay = document.getElementById('counter');
+        const gameArea = document.getElementById('game-area');
+        const btnContainer = document.getElementById('btn-container'); 
+        const btn = document.getElementById('power-btn');
+        const statusText = document.getElementById('status-text');
+        const titleText = document.getElementById('title-text');
+        const lyricsDisplay = document.getElementById('lyrics-display');
+        const titleDisplay = document.getElementById('player-title');
+
+        let maxCount = localStorage.getItem('otakuMaxCount') || 0;
+        document.getElementById('high-score').innerText = maxCount;
+        let clickTimestamps = [];
+        const cpsValueText = document.getElementById('cps-value');
+        const cpsTauntText = document.getElementById('cps-taunt');
+
+        let lastClickTime = Date.now();
+        let isCritActive = false;
+
+        let difficultyLevel = -1;
+        let moveInterval;
+        let cloneInterval; 
+        const clones = []; 
+
+        const bossSystem = new BossSystem('power-btn');
+        
+        const cloneImages = [
+            "file:///D:/又如寶寶失業了/images.jpg",
+            "file:///D:/又如寶寶失業了/Deng_Xiaoping_at_the_arrival_ceremony_for_the_Vice_Premier_of_China_(cropped).jpg",
+            "file:///D:/又如寶寶失業了/Jiang_Zemin_2002.jpg",
+            "file:///D:/又如寶寶失業了/K27-093.jpg"
+        ];
+
+        function spawnClones(num) {
+            clones.forEach(c => c.remove());
+            clones.length = 0;
+            for (let i = 0; i < num; i++) {
+                let wrapper = document.createElement('div');
+                wrapper.className = 'clone-container';
+                let cloneBtn = document.createElement('button');
+                cloneBtn.className = 'main-btn shrunk clone-btn'; 
+                
+                cloneBtn.style.backgroundImage = `url("${cloneImages[i % cloneImages.length]}")`;
+                
+                cloneBtn.onclick = function(e) {
+                    if (!gameRunning || window.isGameOver || bossSystem.isDying) return;
+                    playPoofSound(); 
+                    bossSystem.spawnSparks(e.clientX, e.clientY, "#00ffff", 15);
+                    
+                    let poof = document.createElement('div');
+                    poof.className = 'fake-poof';
+                    poof.innerText = "💨 殘影！";
+                    poof.style.left = e.clientX + 'px'; poof.style.top = e.clientY + 'px';
+                    document.body.appendChild(poof);
+                    setTimeout(() => poof.remove(), 600);
+                    moveSingleTarget(wrapper, 0.9);
+                };
+                wrapper.appendChild(cloneBtn);
+                gameArea.appendChild(wrapper);
+                clones.push(wrapper);
+                moveSingleTarget(wrapper, 0.9); 
+            }
+        }
+
+        function moveSingleTarget(element, rangeModifier) {
+            const currentSize = difficultyLevel === 3 ? 120 : (difficultyLevel === 4 ? 320 : 220); 
+            const maxX = ((window.innerWidth - currentSize) / 2) * rangeModifier;
+            const maxY = ((window.innerHeight - currentSize) / 2) * rangeModifier;
+            const randomX = (Math.random() * 2 - 1) * maxX;
+            const randomY = (Math.random() * 2 - 1) * maxY;
+            element.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function moveButtonRandomly(rangeModifier) {
+            moveSingleTarget(btnContainer, rangeModifier);
+        }
+
+        function moveClonesRandomly() {
+            clones.forEach(clone => moveSingleTarget(clone, 0.9));
+        }
+
+        document.getElementById('dev-admin-btn').onclick = function() {
+            let pwd = prompt("【最高權限】請輸入密碼：");
+            if (pwd === "8964") {
+                let newCount = prompt(`驗證成功。請輸入要篡改的社會信用 (目前為 ${count})：`, count);
+                if (newCount !== null && !isNaN(newCount)) {
+                    count = parseInt(newCount);
+                    counterDisplay.innerText = count;
+                    checkDifficulty(); 
+                    bossSystem.checkPhaseTrigger(count);
+                }
+            } else if (pwd !== null) {
+                alert("權限不足：妄圖顛覆系統");
+            }
+        };
+
+        setInterval(() => {
+            if (!gameRunning || window.isGameOver || bossSystem.isDying) return;
+            const now = Date.now();
+            clickTimestamps = clickTimestamps.filter(t => now - t < 1000);
+            cpsValueText.innerText = clickTimestamps.length;
+        }, 100);
+
+        setInterval(() => {
+            if (!gameRunning || window.isGameOver || bossSystem.isDying) return;
+            const currentCPS = clickTimestamps.length;
+            
+            if (currentCPS === 0 && count > 0) {
+                cpsTauntText.innerText = "怎麼停了？想躺平？"; cpsTauntText.style.color = "#aaa";
+            } else if (currentCPS > 0 && currentCPS < 5) {
+                cpsTauntText.innerText = "村口大爺都比你卷"; cpsTauntText.style.color = "#ffaa00";
+            } else if (currentCPS >= 5 && currentCPS < 9) {
+                cpsTauntText.innerText = "這點手速也想共同富裕？"; cpsTauntText.style.color = "#00ff00";
+            } else if (currentCPS >= 9) {
+                cpsTauntText.innerText = "🔥 遙遙領先！贏麻了！"; cpsTauntText.style.color = "#ff3333";
+            }
+
+            if (isRageMode && !bossSystem.bossActive && (Date.now() - lastClickTime > 3000)) {
+                count -= 2;
+                if (count < 100) count = 100; 
+                counterDisplay.innerText = count;
+                spawnFloatingScore(window.innerWidth/2, window.innerHeight/2 + 100, "-2 躺平懲罰", false);
+                checkDifficulty(); 
+            }
+
+            if (isRageMode && !isCritActive && Math.random() < 0.2) {
+                isCritActive = true;
+                btn.classList.add('crit-flash');
+                setTimeout(() => {
+                    isCritActive = false;
+                    btn.classList.remove('crit-flash');
+                }, 600); 
+            }
+        }, 1000); 
+
+        const lyricsData = [
+            { time: 0.1, text: "誤闖天家" }, { time: 3.8, text: "勸餘放下手中砂" },
+            { time: 7.6, text: "送那人禦街打馬" }, { time: 11.0, text: "才子佳人斷佳話" },
+            { time: 15.0, text: "憐餘來苦咽下" }, { time: 19.1, text: "求不得佛前茶" },
+            { time: 23.3, text: "只留三寸土種二月花" }, { time: 30.0, text: "" } 
+        ];
+
+        function updateTitle() {
+            if (count < 100) { titleDisplay.innerText = "【韭菜】待業青年"; titleDisplay.style.color = "#0ff"; titleDisplay.style.textShadow = "0 0 15px #0ff"; }
+            else if (count >= 100 && count < 200) { titleDisplay.innerText = "【編外】朝陽群眾"; titleDisplay.style.color = "#00ff00"; titleDisplay.style.textShadow = "0 0 15px #00ff00"; }
+            else if (count >= 200 && count < 300) { titleDisplay.innerText = "【勞模】內卷大師"; titleDisplay.style.color = "#ffcc00"; titleDisplay.style.textShadow = "0 0 15px #ffcc00"; }
+            else if (count >= 300) { titleDisplay.innerText = "【核心】接班人"; titleDisplay.style.color = "#ff3333"; titleDisplay.style.textShadow = "0 0 15px #ff3333"; }
+            
+            if (count >= 350) {
+                document.getElementById('title-board').style.display = 'none';
+            }
+        }
+
+        function dodgeCursor() {
+            if (count >= 300 || !gameRunning || bossSystem.isDying) return; 
+            const dodgeChance = difficultyLevel === 3 ? 0.3 : 0.15; 
+            if (difficultyLevel >= 2 && Math.random() < dodgeChance) {
+                moveButtonRandomly(0.8); 
+            }
+        }
+        btnContainer.addEventListener('mouseenter', dodgeCursor);
+        btnContainer.addEventListener('touchstart', dodgeCursor); 
+
+        function checkDifficulty() {
+            updateTitle();
+            
+            counterDisplay.classList.remove('pop');
+            void counterDisplay.offsetWidth; 
+            counterDisplay.classList.add('pop');
+
+            if (count < 100 && difficultyLevel !== 0) {
+                difficultyLevel = 0; 
+                clearInterval(moveInterval); clearInterval(cloneInterval); spawnClones(0);
+                btnContainer.style.transition = "transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)";
+                btnContainer.style.transform = "translate(0, 0)";
+                btn.classList.remove('shrunk', 'enlarged');
+                switchMediaStage('stage1');
+                
+            } else if (count >= 100 && count < 200 && difficultyLevel !== 1) {
+                if (difficultyLevel === 0) playPhaseWarning(); 
+                difficultyLevel = 1; 
+                clearInterval(moveInterval); clearInterval(cloneInterval); spawnClones(0);
+                btnContainer.style.transition = "transform 0.8s ease-in-out";
+                moveInterval = setInterval(() => moveButtonRandomly(0.4), 1000); 
+                btn.classList.remove('shrunk', 'enlarged');
+                switchMediaStage('stage2');
+
+            } else if (count >= 200 && count < 300 && difficultyLevel !== 2) {
+                if (difficultyLevel < 2) playPhaseWarning();
+                difficultyLevel = 2; 
+                clearInterval(moveInterval); clearInterval(cloneInterval); spawnClones(0);
+                btnContainer.style.transition = "transform 0.5s ease-out";
+                moveInterval = setInterval(() => moveButtonRandomly(0.7), 800);
+                btn.classList.remove('shrunk', 'enlarged');
+                switchMediaStage('phonk');
+
+            } else if (count >= 300 && count < 350 && difficultyLevel !== 3) {
+                if (difficultyLevel < 3) playPhaseWarning();
+                difficultyLevel = 3; 
+                clearInterval(moveInterval); clearInterval(cloneInterval); 
+                btnContainer.style.transition = "transform 0.3s ease-out"; 
+                moveInterval = setInterval(() => moveButtonRandomly(0.9), 900); 
+                btn.classList.add('shrunk'); btn.classList.remove('enlarged');
+                spawnClones(4);
+                cloneInterval = setInterval(moveClonesRandomly, 900); 
+                switchMediaStage('stage2');
+                
+            } else if (count >= 350 && difficultyLevel !== 4) {
+                if (difficultyLevel < 4) playPhaseWarning();
+                difficultyLevel = 4;
+                clearInterval(moveInterval); clearInterval(cloneInterval); 
+                spawnClones(0); 
+                
+                btnContainer.style.transition = "transform 1.5s ease-in-out"; 
+                btn.classList.remove('shrunk');
+                btn.classList.add('enlarged'); 
+                
+                moveInterval = setInterval(() => moveButtonRandomly(0.8), 1500);
+                switchMediaStage('stage2');
+            }
+        }
+
+        btn.onclick = function(e) {
+            if (!gameRunning || window.isGameOver || bossSystem.isDying) return; 
+
+            clickTimestamps.push(Date.now());
+            lastClickTime = Date.now(); 
+            let isCritHit = false;
+            let pointsToAdd = 1;
+
+            if (isRageMode && isCritActive) {
+                pointsToAdd = 10; isCritHit = true;
+                isCritActive = false; btn.classList.remove('crit-flash');
+            }
+
+            if (bossSystem.bossActive) {
+                let dmg = isCritHit ? 10 : 1;
+                bossSystem.bossHealth -= dmg;
+                
+                playBossHitSound(); 
+                bossSystem.spawnSparks(e.clientX, e.clientY, "#ffcc00", isCritHit ? 30 : 10);
+                
+                spawnFloatingScore(e.clientX, e.clientY, isCritHit ? "-10 暴擊!" : "-1 破防", isCritHit);
+                
+                btn.style.filter = "brightness(2) contrast(1.5) hue-rotate(90deg)";
+                setTimeout(() => { if(!bossSystem.isDying) btn.style.filter = ""; }, 50);
+
+                if (bossSystem.bossHealth <= 0) {
+                    bossSystem.triggerDeathSequence();
+                }
+                
+                return; 
+            }
+
+            if (isRageMode) playSlashSound();
+            else playClickSound();
+            
+            bossSystem.spawnSparks(e.clientX, e.clientY, "#00ffff", 5);
+            
+            spawnFloatingScore(e.clientX, e.clientY, isCritHit ? "+10 遙遙領先" : "+1 信用", isCritHit);
+
+            count += pointsToAdd;
+            counterDisplay.innerText = count;
+            checkDifficulty(); 
+            bossSystem.checkPhaseTrigger(count);
+
+            if (count > maxCount) {
+                maxCount = count;
+                localStorage.setItem('otakuMaxCount', maxCount);
+                document.getElementById('high-score').innerText = maxCount;
+            }
+
+            if (isRageMode) {
+                document.body.classList.remove('shake-active');
+                void document.body.offsetWidth; 
+                document.body.classList.add('shake-active');
+
+                const slash = document.createElement('div');
+                slash.className = isCritHit ? 'slash-effect slash-crit' : 'slash-effect slash-normal';
+                slash.style.left = e.clientX + 'px'; slash.style.top = e.clientY + 'px';
+                slash.style.setProperty('--deg', Math.random() * 360 + 'deg');
+                document.body.appendChild(slash);
+                setTimeout(() => slash.remove(), 300);
+            }
+        };
+        
+        bgm2.addEventListener('timeupdate', () => {
+            if (currentMediaStage !== 'stage2') return; 
+            let currentTime = bgm2.currentTime;
+            let currentLyric = "";
+            for (let i = 0; i < lyricsData.length; i++) {
+                if (currentTime >= lyricsData[i].time) currentLyric = lyricsData[i].text;
+            }
+            
+            if (activeLyric !== currentLyric) {
+                activeLyric = currentLyric;
+                lyricsDisplay.style.opacity = 0; 
+                setTimeout(() => {
+                    lyricsDisplay.innerText = currentLyric;
+                    if (currentLyric !== "") {
+                        lyricsDisplay.style.opacity = 1; 
+                        lyricsDisplay.style.transform = "scale(1.2) translateY(-10px)";
+                        setTimeout(() => lyricsDisplay.style.transform = "scale(1) translateY(0)", 300);
+                    }
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
